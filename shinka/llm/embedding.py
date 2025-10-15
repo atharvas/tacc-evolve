@@ -28,7 +28,7 @@ OPENAI_EMBEDDING_COSTS = {
 
 def get_client_model(model_name: str) -> tuple[openai.OpenAI, str]:
     if model_name in OPENAI_EMBEDDING_MODELS:
-        client = openai.OpenAI()
+        client = openai.OpenAI(base_url="http://0.0.0.0:11440", api_key="not used")
         model_to_use = model_name
     elif model_name in AZURE_EMBEDDING_MODELS:
         # get rid of the azure- prefix

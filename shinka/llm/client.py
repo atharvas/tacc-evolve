@@ -48,7 +48,7 @@ def get_client_llm(model_name: str, structured_output: bool = False) -> Tuple[An
                 client, mode=instructor.mode.Mode.ANTHROPIC_JSON
             )
     elif model_name in OPENAI_MODELS.keys():
-        client = openai.OpenAI()
+        client = openai.OpenAI(base_url="http://0.0.0.0:11440", api_key="not used")
         if structured_output:
             client = instructor.from_openai(client, mode=instructor.Mode.TOOLS_STRICT)
     elif model_name.startswith("azure-"):
