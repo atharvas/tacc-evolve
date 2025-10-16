@@ -62,10 +62,17 @@ def get_client_llm(model_name: str, structured_output: bool = False) -> Tuple[An
         if structured_output:
             client = instructor.from_openai(client, mode=instructor.Mode.TOOLS_STRICT)
     elif model_name in DEEPSEEK_MODELS.keys():
-        client = openai.OpenAI(
-            api_key=os.environ["DEEPSEEK_API_KEY"],
-            base_url="https://api.deepseek.com",
-        )
+        # Use vllm server for qwen2.5-14b-awq, DeepSeek API for others
+        if model_name == "qwen2.5-14b-awq":
+            client = openai.OpenAI(
+                base_url="http://0.0.0.0:11440/v1",
+                api_key="not-used",
+            )
+        else:
+            client = openai.OpenAI(
+                api_key=os.environ["DEEPSEEK_API_KEY"],
+                base_url="https://api.deepseek.com",
+            )
         if structured_output:
             client = instructor.from_openai(client, mode=instructor.Mode.MD_JSON)
     elif model_name in GEMINI_MODELS.keys():

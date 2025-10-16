@@ -126,6 +126,10 @@ DEEPSEEK_MODELS = {
         "input_price": 0.55 / M,
         "output_price": 2.19 / M,
     },
+    "qwen2.5-14b-awq": {
+        "input_price": 0.0 / M,  # Local vllm server - no cost
+        "output_price": 0.0 / M,
+    },
 }
 
 GEMINI_MODELS = {
