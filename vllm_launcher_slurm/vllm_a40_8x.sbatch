@@ -32,6 +32,19 @@ HF_HOME="${HF_HOME:-/datastor1/atharvas/.cache/huggingface}"
 MODEL="${MODEL:-meta-llama/Llama-3.3-70B-Instruct}"
 GPUS="${GPUS:-4}"  # Number of GPUs to use
 
+# Redirect heavy caches away from home to avoid quota issues
+# These impact PyTorch Inductor, Triton, CUDA NVRTC and vLLM's torch.compile cache
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-/datastor1/atharvas/.cache}"
+export TORCHINDUCTOR_CACHE_DIR="${TORCHINDUCTOR_CACHE_DIR:-$XDG_CACHE_HOME/torch/inductor}"
+export TRITON_CACHE_DIR="${TRITON_CACHE_DIR:-$XDG_CACHE_HOME/triton}"
+export CUDA_CACHE_PATH="${CUDA_CACHE_PATH:-$XDG_CACHE_HOME/cuda}"
+# vLLM will default to "$XDG_CACHE_HOME/vllm/torch_compile_cache"
+# but allow an override just in case
+export VLLM_TORCH_COMPILE_CACHE_DIR="${VLLM_TORCH_COMPILE_CACHE_DIR:-$XDG_CACHE_HOME/vllm/torch_compile_cache}"
+
+# Ensure cache directories exist
+mkdir -p "$TORCHINDUCTOR_CACHE_DIR" "$TRITON_CACHE_DIR" "$CUDA_CACHE_PATH" "$VLLM_TORCH_COMPILE_CACHE_DIR" || true
+
 # Default args if not provided
 if [[ -z "$USER_ARGS" ]]; then
   echo "[ERROR] USER_ARGS is not set. Please provide vLLM arguments." >&2

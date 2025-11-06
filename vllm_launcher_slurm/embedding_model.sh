@@ -32,6 +32,10 @@ if [ "$TEST_MODE" = false ]; then
     else
         USER_ARGS="$USER_ARGS --served-model-name $SERVED_MODEL_NAME"
     fi
+    # Optional fallback to avoid torch.compile if home quota is tight
+    if [[ "${DISABLE_COMPILE,,}" =~ ^(1|true|yes)$ ]]; then
+        USER_ARGS="$USER_ARGS --enforce-eager"
+    fi
     export USER_ARGS
     export GPUS
     export PORT

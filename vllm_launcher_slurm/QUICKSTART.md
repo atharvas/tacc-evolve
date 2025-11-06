@@ -48,6 +48,15 @@ The evolution will now:
 - Run evaluations in parallel across cluster nodes
 - Save results to `results/shinka_circle_packing/`
 
+## Visualizing Results
+
+```bash
+cd /datastor1/atharvas/ShinkaEvolve
+source .venv/bin/activate
+shinka_visualize
+```
+
+
 ## Monitor Progress
 
 ```bash
