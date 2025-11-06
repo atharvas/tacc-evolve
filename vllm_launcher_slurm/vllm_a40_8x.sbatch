@@ -57,15 +57,12 @@ ulimit -n 65535 || true
 export OMP_NUM_THREADS=${OMP_NUM_THREADS:-1}
 
 # Print configuration
-echo "========================================="
-echo "[INFO] SLURM Job ID:  $SLURM_JOB_ID"
-echo "[INFO] Hostname:      $(hostname)"
-echo "[INFO] GPUs:          ${CUDA_VISIBLE_DEVICES:-set by SLURM}"
-echo "[INFO] Port:          $PORT"
-echo "[INFO] Model:         $MODEL"
-echo "[INFO] HF_HOME:       $HF_HOME"
-echo "[INFO] User Args:     $USER_ARGS"
-echo "========================================="
+HOSTNAME_NOW="$(hostname)"
+echo "Job $SLURM_JOB_ID on $HOSTNAME_NOW"
+echo "Model: $MODEL"
+echo "Port: $PORT"
+echo "Access: http://${HOSTNAME_NOW}:${PORT}/v1/"
+echo "Forward: ssh -N -L ${PORT}:localhost:${PORT} ${USER}@${HOSTNAME_NOW}"
 
 # Launch vLLM OpenAI-compatible server
 srun --export=ALL --ntasks=1 \

@@ -44,16 +44,6 @@ if [ "$TEST_MODE" = false ]; then
 else
     # Test the server
     echo "Testing vLLM server at http://localhost:$PORT..."
-    curl http://localhost:$PORT/v1/chat/completions \
-        -H "Content-Type: application/json" \
-        -d '{
-            "model": "'"$SERVED_MODEL_NAME"'",
-            "messages": [
-                {
-                    "role": "user",
-                    "content": "What is the capital of China?"
-                }
-            ]
-        }'
+    curl http://localhost:$PORT/v1/chat/completionsWe
     echo ""
 fi
