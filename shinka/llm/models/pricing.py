@@ -116,6 +116,14 @@ OPENAI_MODELS = {
     },
 }
 
+# Custom OpenAI configuration from environment variables
+CUSTOM_OPENAI_MODELS = {
+    "custom-openai": {
+        "input_price": 2.5 / M,  # Default to gpt-4o pricing, adjust as needed
+        "output_price": 10.0 / M,
+    },
+}
+
 
 DEEPSEEK_MODELS = {
     "deepseek-chat": {
@@ -125,10 +133,6 @@ DEEPSEEK_MODELS = {
     "deepseek-reasoner": {
         "input_price": 0.55 / M,
         "output_price": 2.19 / M,
-    },
-    "qwen2.5-14b-awq": {
-        "input_price": 0.0 / M,  # Local vllm server - no cost
-        "output_price": 0.0 / M,
     },
 }
 

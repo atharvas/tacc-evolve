@@ -27,9 +27,17 @@ OPENAI_EMBEDDING_COSTS = {
 
 
 def get_client_model(model_name: str) -> tuple[openai.OpenAI, str]:
-    if model_name in OPENAI_EMBEDDING_MODELS:
-        client = openai.OpenAI(base_url="http://0.0.0.0:11440", api_key="not used")
-        model_to_use = model_name
+    if model_name == "custom-openai-embedding" or model_name in OPENAI_EMBEDDING_MODELS:
+        # OpenAI embeddings using env vars
+        client = openai.OpenAI(
+            api_key=os.getenv("OPENAI_EMBEDDING_MODEL_API_KEY"),
+            base_url=os.getenv("OPENAI_EMBEDDING_MODEL_BASE_URL"),
+        )
+        # Use the provided model name or get from env
+        if model_name == "custom-openai-embedding":
+            model_to_use = os.getenv("OPENAI_EMBEDDING_MODEL", "text-embedding-3-small")
+        else:
+            model_to_use = model_name
     elif model_name in AZURE_EMBEDDING_MODELS:
         # get rid of the azure- prefix
         model_to_use = model_name.split("azure-")[-1]

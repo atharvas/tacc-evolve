@@ -11,6 +11,7 @@ from .models.pricing import (
     OPENAI_MODELS,
     DEEPSEEK_MODELS,
     GEMINI_MODELS,
+    CUSTOM_OPENAI_MODELS,
 )
 
 env_path = Path(__file__).parent.parent.parent / ".env"
@@ -47,8 +48,15 @@ def get_client_llm(model_name: str, structured_output: bool = False) -> Tuple[An
             client = instructor.from_anthropic(
                 client, mode=instructor.mode.Mode.ANTHROPIC_JSON
             )
-    elif model_name in OPENAI_MODELS.keys():
-        client = openai.OpenAI(base_url="http://0.0.0.0:11440", api_key="not used")
+    elif model_name in CUSTOM_OPENAI_MODELS.keys() or model_name in OPENAI_MODELS.keys():
+        # OpenAI configuration from environment variables
+        client = openai.OpenAI(
+            api_key=os.getenv("OPENAI_API_KEY"),
+            base_url=os.getenv("OPENAI_BASE_URL"),
+        )
+        # Override model_name with the one from env var for custom models
+        if model_name in CUSTOM_OPENAI_MODELS.keys():
+            model_name = os.getenv("OPENAI_MODEL_NAME", model_name)
         if structured_output:
             client = instructor.from_openai(client, mode=instructor.Mode.TOOLS_STRICT)
     elif model_name.startswith("azure-"):
@@ -62,17 +70,10 @@ def get_client_llm(model_name: str, structured_output: bool = False) -> Tuple[An
         if structured_output:
             client = instructor.from_openai(client, mode=instructor.Mode.TOOLS_STRICT)
     elif model_name in DEEPSEEK_MODELS.keys():
-        # Use vllm server for qwen2.5-14b-awq, DeepSeek API for others
-        if model_name == "qwen2.5-14b-awq":
-            client = openai.OpenAI(
-                base_url="http://0.0.0.0:11440/v1",
-                api_key="not-used",
-            )
-        else:
-            client = openai.OpenAI(
-                api_key=os.environ["DEEPSEEK_API_KEY"],
-                base_url="https://api.deepseek.com",
-            )
+        client = openai.OpenAI(
+            api_key=os.environ["DEEPSEEK_API_KEY"],
+            base_url="https://api.deepseek.com",
+        )
         if structured_output:
             client = instructor.from_openai(client, mode=instructor.Mode.MD_JSON)
     elif model_name in GEMINI_MODELS.keys():
