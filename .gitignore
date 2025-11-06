@@ -173,3 +173,6 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
+results/
+vllm_launcher_slurm/*.err
+vllm_launcher_slurm/*.out
