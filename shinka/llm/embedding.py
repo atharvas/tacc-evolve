@@ -88,7 +88,11 @@ class EmbeddingClient:
             response = self.client.embeddings.create(
                 model=self.model, input=code, encoding_format="float"
             )
-            cost = response.usage.total_tokens * OPENAI_EMBEDDING_COSTS[self.model]
+            # Compute cost safely; default to 0 if model not in table or usage missing
+            total_tokens = getattr(response, "usage", None)
+            total_tokens = getattr(total_tokens, "total_tokens", 0) if total_tokens else 0
+            per_token_price = OPENAI_EMBEDDING_COSTS.get(self.model, 0.0)
+            cost = total_tokens * per_token_price
             # Extract embedding from response
             if single_code:
                 return response.data[0].embedding, cost

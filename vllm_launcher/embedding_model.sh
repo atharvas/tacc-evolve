@@ -37,7 +37,7 @@ if [ "$TEST_MODE" = false ]; then
 
     # Set default user args if not provided (with --task embed for embedding models)
     if [ -z "$USER_ARGS" ]; then
-        USER_ARGS="--model $MODEL --task embed --dtype bbfloat16 --tensor-parallel-size $GPU_COUNT --gpu-memory-utilization 0.80 --max-model-len 32768 --max-num-seqs 64 --served-model-name $SERVED_MODEL_NAME"
+        USER_ARGS="--model $MODEL --task embed --dtype bfloat16 --tensor-parallel-size $GPU_COUNT --gpu-memory-utilization 0.80 --max-model-len 32768 --max-num-seqs 64 --served-model-name $SERVED_MODEL_NAME"
     fi
 
     CUDA_VISIBLE_DEVICES=$GPUS ./run.sh --user-args "$USER_ARGS"

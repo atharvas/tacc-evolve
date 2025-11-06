@@ -1,4 +1,4 @@
-<h1 align="center">
+<!-- <h1 align="center">
   <a href="shinka/favicon.png?raw=true"><img src="shinka/favicon.png?raw=true" width="180" /></a><br>
   <b><code>ShinkaEvolve</code>: Towards Open-Ended and Sample-Efficient Program Evolution 🧬</b><br>
 </h1>
@@ -40,32 +40,6 @@ cd ShinkaEvolve
 uv venv --python 3.11
 source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 uv pip install -e .
-
-# Launch the vLLM server locally:
-cd vllm_launcher
-./embedding_model.sh
-./embedding_model.sh --test
-# ^ should work properly.
-
-./model.sh
-./model.sh --test
-# ^ should work properly.
-
-# Launch the vLLM server on SLURM:
-cd vllm_launcher_slurm
-# Follow instructions in QUICKSTART.md
-
-# look at .env and make sure it has these lines to enable custom_openai model:
-OPENAI_MODEL_NAME=qwen2.5-14b-awq
-OPENAI_API_KEY="no-verification"
-OPENAI_BASE_URL=http://localhost:11441/v1/
-
-OPENAI_EMBEDDING_MODEL=qwen3-embedding-8b
-OPENAI_EMBEDDING_MODEL_API_KEY="no-verification"
-OPENAI_EMBEDDING_MODEL_BASE_URL=http://localhost:11440/v1/
-
-# Run your first evolution experiment
-shinka_launch evolution=custom_openai variant=circle_packing_example
 ```
 
 For detailed installation instructions and usage examples, see the [Getting Started Guide](docs/getting_started.md).
@@ -336,4 +310,6 @@ If you use `ShinkaEvolve` in your research, please cite it as follows:
   journal={arXiv preprint arXiv:2509.19349},
   year={2025}
 }
-```
+``` -->
+
+Consult `vllm_launcher_slurm/QUICKSTART.md` for instructions on using ShinkaEvolve with SLURM and vLLM.

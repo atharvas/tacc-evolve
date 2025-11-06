@@ -1,6 +1,6 @@
 import backoff
 import openai
-from .pricing import OPENAI_MODELS
+from .pricing import OPENAI_MODELS, CUSTOM_OPENAI_MODELS
 from .result import QueryResult
 import logging
 
@@ -70,8 +70,13 @@ def query_openai(
             new_content += i[0] + ":" + i[1] + "\n"
         new_msg_history.append({"role": "assistant", "content": new_content})
 
-    input_cost = OPENAI_MODELS[model]["input_price"] * response.usage.input_tokens
-    output_cost = OPENAI_MODELS[model]["output_price"] * response.usage.output_tokens
+    # Handle pricing for both standard and custom OpenAI models. Default to 0 if unknown.
+    price_table = {**OPENAI_MODELS, **CUSTOM_OPENAI_MODELS}
+    pricing = price_table.get(model, {"input_price": 0.0, "output_price": 0.0})
+    input_tokens = getattr(response.usage, "input_tokens", 0) or 0
+    output_tokens = getattr(response.usage, "output_tokens", 0) or 0
+    input_cost = pricing["input_price"] * input_tokens
+    output_cost = pricing["output_price"] * output_tokens
     result = QueryResult(
         content=content,
         msg=msg,
@@ -79,8 +84,8 @@ def query_openai(
         new_msg_history=new_msg_history,
         model_name=model,
         kwargs=kwargs,
-        input_tokens=response.usage.input_tokens,
-        output_tokens=response.usage.output_tokens,
+        input_tokens=input_tokens,
+        output_tokens=output_tokens,
         cost=input_cost + output_cost,
         input_cost=input_cost,
         output_cost=output_cost,

@@ -28,7 +28,7 @@ export HF_HOME="${HF_HOME:-/datastor1/atharvas/.cache/huggingface}"
 if [ "$TEST_MODE" = false ]; then
     # Set default user args if not provided (with --task embed for embedding models)
     if [ -z "$USER_ARGS" ]; then
-        USER_ARGS="--task embed --dtype bbfloat16 --tensor-parallel-size $GPUS --gpu-memory-utilization 0.80 --max-model-len 32768 --max-num-seqs 64 --served-model-name $SERVED_MODEL_NAME"
+        USER_ARGS="--task embed --dtype bfloat16 --tensor-parallel-size $GPUS --gpu-memory-utilization 0.80 --max-model-len 32768 --max-num-seqs 64 --served-model-name $SERVED_MODEL_NAME"
     else
         USER_ARGS="$USER_ARGS --served-model-name $SERVED_MODEL_NAME"
     fi

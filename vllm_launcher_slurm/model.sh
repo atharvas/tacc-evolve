@@ -28,7 +28,7 @@ export HF_HOME="${HF_HOME:-/datastor1/atharvas/.cache/huggingface}"
 if [ "$TEST_MODE" = false ]; then
     # Set default user args if not provided
     if [ -z "$USER_ARGS" ]; then
-        USER_ARGS="--dtype bbfloat16 --tensor-parallel-size $GPUS --gpu-memory-utilization 0.80 --max-model-len 32768 --max-num-seqs 64 --served-model-name $SERVED_MODEL_NAME --enable-auto-tool-choice --tool-call-parser qwen3_coder"
+        USER_ARGS="--dtype bfloat16 --tensor-parallel-size $GPUS --gpu-memory-utilization 0.80 --max-model-len 32768 --max-num-seqs 64 --served-model-name $SERVED_MODEL_NAME --enable-auto-tool-choice --tool-call-parser qwen3_coder"
     else
         USER_ARGS="$USER_ARGS --served-model-name $SERVED_MODEL_NAME"
     fi

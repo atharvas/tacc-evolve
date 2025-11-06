@@ -1,5 +1,5 @@
 #!/bin/bash -i
-# ./run.sh --user-args "--model Qwen/Qwen2.5-14B-Instruct-AWQ --dtype bbfloat16 --tensor-parallel-size 4 --gpu-memory-utilization 0.80 --max-model-len 32768 --max-num-seqs 64 --served-model-name qwen2.5-14b-awq"
+# ./run.sh --user-args "--model Qwen/Qwen2.5-14B-Instruct-AWQ --dtype bfloat16 --tensor-parallel-size 4 --gpu-memory-utilization 0.80 --max-model-len 32768 --max-num-seqs 64 --served-model-name qwen2.5-14b-awq"
 
 # help menu
 function show_help() {

@@ -37,7 +37,7 @@ if [ "$TEST_MODE" = false ]; then
 
     # Set default user args if not provided
     if [ -z "$USER_ARGS" ]; then
-        USER_ARGS="--model $MODEL --dtype bbfloat16 --tensor-parallel-size $GPU_COUNT --gpu-memory-utilization 0.80 --max-model-len 32768 --max-num-seqs 64 --served-model-name $SERVED_MODEL_NAME --enable-auto-tool-choice --tool-call-parser qwen3_coder"
+        USER_ARGS="--model $MODEL --dtype bfloat16 --tensor-parallel-size $GPU_COUNT --gpu-memory-utilization 0.80 --max-model-len 32768 --max-num-seqs 64 --served-model-name $SERVED_MODEL_NAME --enable-auto-tool-choice --tool-call-parser qwen3_coder"
     fi
 
     CUDA_VISIBLE_DEVICES=$GPUS ./run.sh --user-args "$USER_ARGS"

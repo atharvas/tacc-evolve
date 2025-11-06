@@ -85,18 +85,3 @@ scancel -u $USER
 ### Jobs pending
 - Check available resources: `sinfo`
 - Try smaller resource requests in `configs/cluster/slurm_a40.yaml`
-
-## Optional: Port Forwarding to Laptop
-
-To access models from your laptop:
-
-```bash
-./launch_custom_openai.sh --forward
-```
-
-Keep terminal open while using models.
-
-## Learn More
-
-- [README.md](README.md) - vLLM launcher details
-- [SLURM_INTEGRATION.md](SLURM_INTEGRATION.md) - Complete integration guide

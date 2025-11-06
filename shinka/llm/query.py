@@ -8,6 +8,7 @@ from .models.pricing import (
     DEEPSEEK_MODELS,
     GEMINI_MODELS,
     BEDROCK_MODELS,
+    CUSTOM_OPENAI_MODELS,
     REASONING_OAI_MODELS,
     REASONING_CLAUDE_MODELS,
     REASONING_DEEPSEEK_MODELS,
@@ -203,7 +204,7 @@ def query(
     )
     if model_name in CLAUDE_MODELS.keys() or "anthropic" in model_name:
         query_fn = query_anthropic
-    elif model_name in OPENAI_MODELS.keys():
+    elif model_name in OPENAI_MODELS.keys() or model_name in CUSTOM_OPENAI_MODELS.keys():
         query_fn = query_openai
     elif model_name in DEEPSEEK_MODELS.keys():
         query_fn = query_deepseek
