@@ -117,18 +117,13 @@ SBATCH_CONDA_TEMPLATE = """\
 #SBATCH --gres=gpu:{gpus}
 {additional_sbatch_params}
 
-# Load modules
-module --quiet purge
-{module_load_commands}
-
 echo "Job running on $(hostname) under Slurm job $SLURM_JOB_ID"
 
-# Activate conda environment
-if [ -n "{conda_env}" ]; then
-    echo "Activating conda environment: {conda_env}"
-    source $(conda info --base)/etc/profile.d/conda.sh
-    conda activate {conda_env}
-fi
+# Load modules (if any)
+{module_commands}
+
+# Activate conda environment (if specified)
+{conda_commands}
 
 {cmd}
 
@@ -269,7 +264,37 @@ def submit_conda(
     if modules is None:
         modules = []
 
-    module_load_commands = "\n".join([f"module load {module}" for module in modules])
+    # Generate module commands only if modules are specified
+    if modules:
+        module_load_commands = "\n".join([f"module load {module}" for module in modules])
+        module_commands = f"module --quiet purge\n{module_load_commands}"
+    else:
+        module_commands = "# No modules to load"
+
+    # Generate conda/venv commands
+    # If conda_env looks like a path (contains /), treat it as a venv path
+    # Otherwise treat it as a conda environment name
+    if conda_env:
+        if "/" in conda_env:
+            # It's a venv path
+            conda_commands = f"""if [ -f "{conda_env}/bin/activate" ]; then
+    echo "Activating venv: {conda_env}"
+    source "{conda_env}/bin/activate"
+else
+    echo "Error: venv not found at {conda_env}"
+    exit 1
+fi"""
+        else:
+            # It's a conda environment name
+            conda_commands = f"""if command -v conda &> /dev/null; then
+    echo "Activating conda environment: {conda_env}"
+    source $(conda info --base)/etc/profile.d/conda.sh
+    conda activate {conda_env}
+else
+    echo "Warning: conda not found, using system python"
+fi"""
+    else:
+        conda_commands = "# No conda environment specified"
 
     if mem is not None:
         sbatch_kwargs["mem"] = mem
@@ -286,8 +311,8 @@ def submit_conda(
         cpus=cpus,
         gpus=gpus,
         additional_sbatch_params=additional_sbatch_params,
-        conda_env=conda_env,
-        module_load_commands=module_load_commands,
+        module_commands=module_commands,
+        conda_commands=conda_commands,
         cmd=" ".join(cmd),
     )
 

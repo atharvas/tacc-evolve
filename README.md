@@ -53,14 +53,7 @@ cd vllm_launcher
 
 # Launch the vLLM server on SLURM:
 cd vllm_launcher_slurm
-./embedding_model.sh
-./embedding_model.sh --test
-# ^ should work properly.
-
-./model.sh
-./model.sh --test
-# ^ should work properly.
-
+# Follow instructions in QUICKSTART.md
 
 # look at .env and make sure it has these lines to enable custom_openai model:
 OPENAI_MODEL_NAME=qwen2.5-14b-awq

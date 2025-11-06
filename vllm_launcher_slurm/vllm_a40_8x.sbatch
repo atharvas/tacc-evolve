@@ -34,7 +34,8 @@ GPUS="${GPUS:-4}"  # Number of GPUs to use
 
 # Default args if not provided
 if [[ -z "$USER_ARGS" ]]; then
-  USER_ARGS="--dtype float16 --tensor-parallel-size $GPUS --gpu-memory-utilization 0.90 --max-num-seqs 64 --max-model-len 32768"
+  echo "[ERROR] USER_ARGS is not set. Please provide vLLM arguments." >&2
+  exit 1
 fi
 
 # Validate HF_HOME

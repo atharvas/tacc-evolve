@@ -1,20 +1,18 @@
 # SLURM cluster configuration for A40 GPU cluster
-# This configuration uses the existing conda environment
+# This cluster uses a uv venv instead of conda
 #
 # Usage: shinka_launch cluster=slurm_a40 evolution=custom_openai variant=circle_packing_example
 
 job_config:
   _target_: shinka.launch.SlurmCondaJobConfig
-  modules:
-    - "cuda/12.4"      # Adjust to your cluster's CUDA module
-    - "cudnn/8.9.7"    # Adjust to your cluster's cuDNN module
+  modules: []  # No modules on this cluster
   eval_program_path: ${distributed_job_config.eval_program_path}
-  conda_env: "shinka"  # Your conda environment name
-  partition: "allnodes"  # Default partition (can override with PARTITION env var)
-  time: "00:30:00"     # Default time limit per evaluation
-  cpus: 4              # CPUs per evaluation job
-  gpus: 0              # Most evaluations don't need GPUs
-  mem: "8G"            # Memory per evaluation job
+  conda_env: "/datastor1/atharvas/ShinkaEvolve/.venv"  # Path to uv venv
+  partition: "allnodes"
+  time: "00:30:00"
+  cpus: 4
+  gpus: 0
+  mem: "8G"
 
 evo_config:
   job_type: "slurm_conda"

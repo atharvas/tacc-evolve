@@ -36,6 +36,7 @@ You should see responses from both models.
 
 ```bash
 cd /datastor1/atharvas/ShinkaEvolve
+source .venv/bin/activate
 shinka_launch cluster=slurm_a40 evolution=custom_openai variant=circle_packing_example
 ```
 

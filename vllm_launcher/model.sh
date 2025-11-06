@@ -16,10 +16,10 @@ fi
 
 # Configuration
 export PORT="${PORT:-11441}"
-export MODEL="${MODEL:-Qwen/Qwen2.5-14B-Instruct-AWQ}"
+export MODEL="${MODEL:-Qwen/Qwen3-Coder-30B-A3B-Instruct}"
 export GPUS="${GPUS:-0,1,2,3}"
 export HF_HOME="${HF_HOME:-/home/asehgal/.cache/huggingface}"
-export SERVED_MODEL_NAME="${SERVED_MODEL_NAME:-qwen2.5-14b-awq}"
+export SERVED_MODEL_NAME="${SERVED_MODEL_NAME:-qwen3-coder-30b-a3b-instruct}"
 
 # Count number of GPUs for tensor-parallel-size
 GPU_COUNT=$(echo "$GPUS" | tr ',' '\n' | wc -l)
@@ -37,7 +37,7 @@ if [ "$TEST_MODE" = false ]; then
 
     # Set default user args if not provided
     if [ -z "$USER_ARGS" ]; then
-        USER_ARGS="--model $MODEL --dtype float16 --tensor-parallel-size $GPU_COUNT --gpu-memory-utilization 0.80 --max-model-len 32768 --max-num-seqs 64 --served-model-name $SERVED_MODEL_NAME"
+        USER_ARGS="--model $MODEL --dtype bbfloat16 --tensor-parallel-size $GPU_COUNT --gpu-memory-utilization 0.80 --max-model-len 32768 --max-num-seqs 64 --served-model-name $SERVED_MODEL_NAME --enable-auto-tool-choice --tool-call-parser qwen3_coder"
     fi
 
     CUDA_VISIBLE_DEVICES=$GPUS ./run.sh --user-args "$USER_ARGS"

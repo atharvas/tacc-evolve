@@ -3,8 +3,33 @@
 # OpenAI: https://platform.openai.com/docs/pricing
 # DeepSeek: https://api-docs.deepseek.com/quick_start/pricing/
 # Gemini: https://ai.google.dev/gemini-api/docs/pricing
+import os
+import dotenv
+dotenv.load_dotenv()
 
 M = 1000000
+
+# Custom OpenAI configuration from environment variables
+CUSTOM_OPENAI_MODELS = {
+    os.getenv("OPENAI_MODEL_NAME", "noname"): {
+        "input_price": 2.5 / M,  # Default to gpt-4o pricing, adjust as needed
+        "output_price": 10.0 / M,
+    },
+    os.getenv("OPENAI_EMBEDDING_MODEL", "noname-embed"): {
+        "input_price": 0.0004 / M,  # Default to ada-002 pricing, adjust as needed
+        "output_price": 0.0004 / M,
+    },
+    "custom-openai": {
+        "input_price": 2.5 / M,
+        "output_price": 10.0 / M,
+    },
+    "custom-embed-openai": {
+        "input_price": 0.0004 / M,
+        "output_price": 0.0004 / M,
+    },
+}
+
+
 
 CLAUDE_MODELS = {
     "claude-3-5-haiku-20241022": {
@@ -113,14 +138,6 @@ OPENAI_MODELS = {
     "gpt-5-nano": {
         "input_price": 0.05 / M,
         "output_price": 0.4 / M,
-    },
-}
-
-# Custom OpenAI configuration from environment variables
-CUSTOM_OPENAI_MODELS = {
-    "custom-openai": {
-        "input_price": 2.5 / M,  # Default to gpt-4o pricing, adjust as needed
-        "output_price": 10.0 / M,
     },
 }
 

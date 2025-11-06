@@ -19,21 +19,25 @@ fi
 
 # Configuration
 export PORT="${PORT:-11441}"
-export MODEL="${MODEL:-Qwen/Qwen2.5-14B-Instruct-AWQ}"
-export GPUS="${GPUS:-4}"
-export SERVED_MODEL_NAME="${SERVED_MODEL_NAME:-qwen2.5-14b-awq}"
+export MODEL="${MODEL:-Qwen/Qwen3-Coder-30B-A3B-Instruct}"
+export GPUS="${GPUS:-8}"  # Qwen3-Coder-30B needs 8 GPUs
+export SERVED_MODEL_NAME="${SERVED_MODEL_NAME:-qwen3-coder-30b-a3b-instruct}"
+# Use explicit path, don't rely on $HOME which may differ on compute nodes
 export HF_HOME="${HF_HOME:-/datastor1/atharvas/.cache/huggingface}"
 
 if [ "$TEST_MODE" = false ]; then
     # Set default user args if not provided
     if [ -z "$USER_ARGS" ]; then
-        USER_ARGS="--dtype float16 --tensor-parallel-size $GPUS --gpu-memory-utilization 0.80 --max-model-len 32768 --max-num-seqs 64 --served-model-name $SERVED_MODEL_NAME"
+        USER_ARGS="--dtype bbfloat16 --tensor-parallel-size $GPUS --gpu-memory-utilization 0.80 --max-model-len 32768 --max-num-seqs 64 --served-model-name $SERVED_MODEL_NAME --enable-auto-tool-choice --tool-call-parser qwen3_coder"
     else
         USER_ARGS="$USER_ARGS --served-model-name $SERVED_MODEL_NAME"
     fi
+    export USER_ARGS
+    export GPUS
+    export PORT
 
     # Build sbatch command with optional parameters
-    SBATCH_CMD="sbatch --job-name=vllm-${SERVED_MODEL_NAME} --gres=gpu:nvidia-A40:$GPUS"
+    SBATCH_CMD="sbatch --job-name=vllm-${SERVED_MODEL_NAME} --gres=gpu:nvidia-A40:$GPUS --export=ALL"
 
     if [ -n "$PARTITION" ]; then
         SBATCH_CMD="$SBATCH_CMD --partition=$PARTITION"
@@ -43,9 +47,8 @@ if [ "$TEST_MODE" = false ]; then
         SBATCH_CMD="$SBATCH_CMD --account=$ACCOUNT"
     fi
 
-    # Submit SLURM job with environment variables
-    JOB_ID=$(PORT=$PORT MODEL=$MODEL GPUS=$GPUS USER_ARGS="$USER_ARGS" HF_HOME=$HF_HOME \
-             $SBATCH_CMD "$SCRIPT_DIR/vllm_a40_8x.sbatch" | grep -oP '\d+')
+    # Submit SLURM job with environment variables explicitly exported
+    JOB_ID=$($SBATCH_CMD "$SCRIPT_DIR/vllm_a40_8x.sbatch" | grep -oP '\d+')
 
     if [ -n "$JOB_ID" ]; then
         echo "Job $JOB_ID submitted (logs: vllm-${SERVED_MODEL_NAME}_${JOB_ID}.out)"

@@ -18,9 +18,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Default configuration matching .env
 CHAT_PORT="${CHAT_PORT:-11441}"
-CHAT_MODEL="${CHAT_MODEL:-Qwen/Qwen2.5-14B-Instruct-AWQ}"
-CHAT_MODEL_NAME="${CHAT_MODEL_NAME:-qwen2.5-14b-awq}"
-CHAT_GPUS="${CHAT_GPUS:-4}"
+CHAT_MODEL="${CHAT_MODEL:-Qwen/Qwen3-Coder-30B-A3B-Instruct}"
+CHAT_MODEL_NAME="${CHAT_MODEL_NAME:-qwen3-coder-30b-a3b-instruct}"
+CHAT_GPUS="${CHAT_GPUS:-8}"  # Qwen3-Coder-30B needs 8 GPUs
 
 EMBED_PORT="${EMBED_PORT:-11440}"
 EMBED_MODEL="${EMBED_MODEL:-Qwen/Qwen3-Embedding-8B}"
@@ -29,9 +29,9 @@ EMBED_GPUS="${EMBED_GPUS:-4}"
 
 # Parse command
 if [ "$1" == "--test" ]; then
-    # Find nodes running vLLM jobs
-    CHAT_NODE=$(squeue -u $USER --name=vllm-qwen2.5-14b-awq -h -o "%N" 2>/dev/null | head -1)
-    EMBED_NODE=$(squeue -u $USER --name=vllm-qwen3-embedding-8b -h -o "%N" 2>/dev/null | head -1)
+    # Find nodes running vLLM jobs using configured model names
+    CHAT_NODE=$(squeue -u $USER --name=vllm-$CHAT_MODEL_NAME -h -o "%N" 2>/dev/null | head -1)
+    EMBED_NODE=$(squeue -u $USER --name=vllm-$EMBED_MODEL_NAME -h -o "%N" 2>/dev/null | head -1)
 
     if [ -z "$CHAT_NODE" ] && [ -z "$EMBED_NODE" ]; then
         echo "Error: No vLLM jobs found running"
@@ -41,6 +41,7 @@ if [ "$1" == "--test" ]; then
     # Test chat model
     if [ -n "$CHAT_NODE" ]; then
         echo "Testing chat model at $CHAT_NODE:$CHAT_PORT"
+        echo "$CHAT_MODEL_NAME:"
         RESPONSE=$(curl -s "http://$CHAT_NODE:$CHAT_PORT/v1/chat/completions" \
             -H "Content-Type: application/json" \
             -d '{
@@ -66,7 +67,7 @@ if [ "$1" == "--test" ]; then
                 "model": "'"$EMBED_MODEL_NAME"'",
                 "input": "test embedding"
             }' 2>&1)
-
+        echo "$EMBED_MODEL_NAME:"
         if echo "$RESPONSE" | grep -q "embedding"; then
             DIMS=$(echo "$RESPONSE" | python3 -c "import sys, json; print(len(json.load(sys.stdin)['data'][0]['embedding']))" 2>/dev/null || echo "unknown")
             echo "  OK: embedding dims=$DIMS"
@@ -78,14 +79,14 @@ if [ "$1" == "--test" ]; then
     fi
     exit 0
 elif [ "$1" == "--stop" ]; then
-    scancel -u $USER --name=vllm-qwen2.5-14b-awq
-    scancel -u $USER --name=vllm-qwen3-embedding-8b
+    scancel -u $USER --name=vllm-$CHAT_MODEL_NAME
+    scancel -u $USER --name=vllm-$EMBED_MODEL_NAME
     echo "Jobs cancelled"
     exit 0
 elif [ "$1" == "--forward" ]; then
-    # Find nodes running vLLM jobs
-    CHAT_NODE=$(squeue -u $USER --name=vllm-qwen2.5-14b-awq -h -o "%N" 2>/dev/null | head -1)
-    EMBED_NODE=$(squeue -u $USER --name=vllm-qwen3-embedding-8b -h -o "%N" 2>/dev/null | head -1)
+    # Find nodes running vLLM jobs using configured model names
+    CHAT_NODE=$(squeue -u $USER --name=vllm-$CHAT_MODEL_NAME -h -o "%N" 2>/dev/null | head -1)
+    EMBED_NODE=$(squeue -u $USER --name=vllm-$EMBED_MODEL_NAME -h -o "%N" 2>/dev/null | head -1)
 
     if [ -z "$CHAT_NODE" ] && [ -z "$EMBED_NODE" ]; then
         echo "Error: No vLLM jobs found running"
@@ -122,14 +123,17 @@ elif [ "$1" == "--forward" ]; then
     wait
     exit 0
 elif [ "$1" == "--update-env" ]; then
-    # Find nodes running vLLM jobs
-    CHAT_NODE=$(squeue -u $USER --name=vllm-qwen2.5-14b-awq -h -o "%N" 2>/dev/null | head -1)
-    EMBED_NODE=$(squeue -u $USER --name=vllm-qwen3-embedding-8b -h -o "%N" 2>/dev/null | head -1)
+    # Find nodes running vLLM jobs using configured model names
+    CHAT_NODE=$(squeue -u $USER --name=vllm-$CHAT_MODEL_NAME -h -o "%N" 2>/dev/null | head -1)
+    EMBED_NODE=$(squeue -u $USER --name=vllm-$EMBED_MODEL_NAME -h -o "%N" 2>/dev/null | head -1)
 
     if [ -z "$CHAT_NODE" ] || [ -z "$EMBED_NODE" ]; then
         echo "Error: Missing jobs"
-        [ -z "$CHAT_NODE" ] && echo "  Chat model not found"
-        [ -z "$EMBED_NODE" ] && echo "  Embedding model not found"
+        [ -z "$CHAT_NODE" ] && echo "  Chat model not found (looking for: vllm-$CHAT_MODEL_NAME)"
+        [ -z "$EMBED_NODE" ] && echo "  Embedding model not found (looking for: vllm-$EMBED_MODEL_NAME)"
+        echo ""
+        echo "Current jobs:"
+        squeue -u $USER
         exit 1
     fi
 
